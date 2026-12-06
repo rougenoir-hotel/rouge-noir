@@ -1,0 +1,31 @@
+name: Publish Rouge Noir
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Unpack website
+        run: |
+          unzip -q Rouge_Noir_public_mirror.zip -d public
+          test -f public/index.html
+          test -d public/assets
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - name: Publish
+        id: deploy
+        uses: actions/deploy-pages@v4
